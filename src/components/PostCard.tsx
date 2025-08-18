@@ -17,7 +17,7 @@ const PostCard: React.FC<InvoiceCardProps> = ({ post }) => {
   };
 
   return (
-    <div className="border border-accent p-5 rounded-lg">
+    <div className="border border-accent flex flex-col gap-3 h-auto bg-base-200 p-5 rounded-lg">
       <div className="flex justify-between items-center">
         {getState()}
         <Link href={`/blogs/${post.id}`} className="btn btn-accent rounded-lg">
@@ -26,7 +26,7 @@ const PostCard: React.FC<InvoiceCardProps> = ({ post }) => {
         </Link>
       </div>
       <div className="flex justify-center">
-        <h1 className="text-3xl font-bold">{post.title}</h1>
+        <h1 className="text-2xl font-bold text-center">{post.title}</h1>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 import { saveUser } from "@/utils/dbController";
 import { UserButton, useUser } from "@clerk/nextjs";
-import { NotebookPen } from "lucide-react";
+import { AlignJustify, NotebookPen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect } from "react";
@@ -56,18 +56,40 @@ const Navbar = () => {
             Next<span className="text-accent">Blog</span>
           </h1>
           <div className="bg-accent md:p-2 p-1 rounded-full">
-            <NotebookPen className="md:w-6 w-4" />
+            <NotebookPen className="md:w-6 w-6" />
           </div>
         </div>
         <div className="md:flex hidden gap-2">{renderLinks("btn")}</div>
         <div className="flex gap-2 justify-between items-center">
-          <p>{user?.fullName}</p>
+          <p className="md:flex hidden">{user?.fullName}</p>
           <UserButton />
+          <button
+            className="md:hidden flex btn btn-ghost p-2 rounded-lg"
+            onClick={() => {
+              const modal = document.getElementById(
+                "my_modal_2"
+              ) as HTMLDialogElement | null;
+              if (modal) {
+                modal.showModal();
+              }
+            }}
+          >
+            <AlignJustify />
+          </button>
         </div>
       </div>
       <div>
         <hr />
       </div>
+      <dialog id="my_modal_2" className="modal">
+        <div className="modal-box flex justify-center gap-2 items-center">
+          <Link href={"/"} className="btn btn-neutral p-2 rounded-lg w-1/2"> <p className="text-lg font-bold">Home</p> </Link>
+          <Link href={"/blogs"} className="btn btn-neutral p-2 rounded-lg w-1/2"> <p className="text-lg font-bold">MyBlogs</p> </Link>
+        </div>
+        <form method="dialog" className="modal-backdrop">
+          <button>close</button>
+        </form>
+      </dialog>
     </div>
   );
 };

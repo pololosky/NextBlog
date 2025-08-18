@@ -1,4 +1,5 @@
 "use server";
+import { Post } from "@/generated/prisma";
 import prisma from "../../lib/prisma";
 
 // saving the user into the database
@@ -113,5 +114,98 @@ export async function getUserNameById(id: number) {
     }
   } catch (error) {
     throw new Error("can't find the user");
+  }
+}
+
+// recuperer un post grace a son id
+export async function getPostById(id: number) {
+  try {
+    const post = await prisma.post.findUnique({
+      where: {
+        id: id,
+      },
+      include: {
+        author: true,
+      },
+    });
+    if (post) {
+      return post;
+    } else {
+      return;
+    }
+  } catch (error) {
+    throw new Error("can't find the post");
+  }
+}
+
+// fonction qui compare les users
+export async function controlUser(id: number, email: string) {
+  try {
+    const actualUser = await prisma.user.findUnique({
+      where: {
+        email: email,
+      },
+    });
+    const potentialUser = await prisma.user.findUnique({
+      where: {
+        id: id,
+      },
+    });
+    if (actualUser && potentialUser) {
+      if (actualUser.id == potentialUser.id) {
+        return true;
+      } else {
+        return false;
+      }
+    } else {
+      throw new Error("l'un des deux");
+    }
+  } catch (error) {
+    throw new Error("can't find the post");
+  }
+}
+
+// fonction permettant de sauvegarder
+export async function savePost(post: Post) {
+  try {
+    const existingPost = await prisma.post.findUnique({
+      where: {
+        id: post.id,
+      },
+    });
+    if (existingPost) {
+      await prisma.post.update({
+        data: {
+          title: post.title,
+          content: post.content,
+          published: post.published,
+        },
+        where: {
+          id: post.id,
+        },
+      });
+    }
+  } catch (error) {
+    throw new Error("can't save the post");
+  }
+}
+
+// function pour supprimer un post
+export async function deletePost(post: Post) {
+  try {
+    const existingPost = await prisma.post.findUnique({
+      where: {
+        id: post.id,
+      },
+    });
+    if (existingPost) {
+      await prisma.post.delete({
+        where: {
+          id: post.id,
+        },
+      });
+    }
+  } catch (error) {
+    throw new Error("can't save the post");
   }
 }

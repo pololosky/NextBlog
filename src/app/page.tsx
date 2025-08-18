@@ -27,10 +27,10 @@ export default function Home() {
   return (
     <Wrapper>
       <div className="p-3 h-full">
-        <div className="grid md:grid-cols-3 gap-2 p-2 rounded-xl md:h-50 h-1/2 md:overflow-y-auto border border-accent">
+        <div className="grid md:grid-cols-3 gap-3">
           {allPosts.map((post) => (
-          <AllPostCard key={post.id} post={post} />
-        ))}
+            <AllPostCard key={post.id} post={post} />
+          ))}
         </div>
       </div>
     </Wrapper>

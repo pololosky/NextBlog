@@ -1,71 +1,73 @@
 import { Post } from "@/generated/prisma";
 import { getUserNameById } from "@/utils/dbController";
-import React, { HtmlHTMLAttributes, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 
-type InvoiceCardProps = {
+type AllPostCardProps = {
   post: Post;
 };
 
-const AllPostCard: React.FC<InvoiceCardProps> = ({ post }) => {
-  // --------------------- pour le nom du user ----------------------------------------------------------------------
+const AllPostCard: React.FC<AllPostCardProps> = ({ post }) => {
   const [userName, setUserName] = useState("");
-  //  la fonction
-  const handleUserName = async () => {
-    const name = await getUserNameById(post.authorId);
-    if (name) {
-      return name;
-    } else {
-      return "unknow";
-    }
-  };
-  //   le useEffect
+
+  // Récupère le nom de l'utilisateur
   useEffect(() => {
     const fetchUserName = async () => {
-      const data = await handleUserName();
-      setUserName(data);
+      const name = await getUserNameById(post.authorId);
+      setUserName(name || "unknown");
     };
     fetchUserName();
-  }, []);
+  }, [post.authorId]);
 
-  //   ---------la gestion des infos du dialog-------------------
+  // ---------------- Action sur le dialog---------------------------------------------------
+  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+  const openModal = (post: Post) => {
+    setSelectedPost(post);
+    (
+      document.getElementById(`modal_${post.id}`) as HTMLDialogElement
+    )?.showModal();
+  };
+  const closeModal = () => {
+    (document.getElementById(`modal_${post.id}`) as HTMLDialogElement)?.close();
+  };
 
   return (
-    <div>
-      {/* You can open the modal using document.getElementById('ID').showModal() method */}
+    <div className="border border-accent md:p-3 p-1 bg-base-200 cursor-pointer rounded-lg flex flex-col justify-center items-center gap-2">
       <div
-        className="flex flex-col border gap-3 border-accent p-3 cursor-pointer rounded-xl"
-        onClick={() => {
-          const modal = document.getElementById(
-            "my_modal_4"
-          ) as HTMLDialogElement | null;
-          if (modal) {
-            modal.showModal();
-          }
-        }}
+        className="flex flex-col gap-3 w-full"
+        onClick={() => openModal(post)}
       >
-        <div className="flex justify-between items-center">
-          <p className="badge badge-neutral">published by {userName} </p>
+        <div className="flex justify-between items-center p-2">
+          <p className="badge badge-neutral flex">
+            {" "}
+            <span className="md:flex hidden">published</span> by {userName}
+          </p>
           <p className="badge badge-ghost">
             on {post.createdAt.toLocaleDateString()}
           </p>
         </div>
         <div className="flex justify-center">
-          <p className="text-3xl font-bold">{post.title}</p>
+          <p className="text-2xl font-bold text-center">{post.title}</p>
         </div>
       </div>
-      {/* dialogue */}
-      <dialog id="my_modal_4" className="modal">
+      {/* Modal avec un ID unique par post */}
+      <dialog id={`modal_${post.id}`} className="modal">
         <div className="modal-box w-11/12 max-w-5xl">
           <h3 className="font-bold flex justify-center text-xl">
-            {post.title}
+            {selectedPost?.title}
           </h3>
           <div className="bg-base-200 rounded-xl p-2">
-            <p className="py-4">{post.content}</p>
+            <p className="py-4  break-words overflow-y-auto max-h-52">
+              {selectedPost?.content}
+            </p>
           </div>
           <div className="modal-action">
             <form method="dialog">
-              {/* if there is a button, it will close the modal */}
-              <button className="btn btn-accent rounded-lg">Close</button>
+              <button
+                onClick={closeModal}
+                className="btn btn-accent rounded-lg"
+              >
+                Close
+              </button>
             </form>
           </div>
         </div>
